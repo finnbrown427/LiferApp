@@ -28,6 +28,7 @@ export type RecentLifeListImage = {
   imageUrl: string
   licenseCode: string | null
   attribution: string | null
+  isPlaceholder: boolean
 }
 
 function eBirdScientificName(scientificName: string): string {
@@ -90,7 +91,17 @@ export async function loadRecentLifeListImages(
 
   return recentEntries.flatMap((entry) => {
     const image = imageByName.get(entry.scientificName.toLowerCase())
-    if (!image) return []
+    if (!image) {
+      return [{
+        commonName: entry.commonName,
+        scientificName: entry.scientificName,
+        observedDate: entry.observedDate,
+        imageUrl: '/favicon.png',
+        licenseCode: null,
+        attribution: null,
+        isPlaceholder: true,
+      }]
+    }
 
     const { data } = supabase.storage.from('species-images').getPublicUrl(image.storage_path)
     return [{
@@ -100,6 +111,7 @@ export async function loadRecentLifeListImages(
       imageUrl: data.publicUrl,
       licenseCode: image.license_code,
       attribution: image.attribution,
+      isPlaceholder: false,
     }]
   }).slice(0, limit)
 }
