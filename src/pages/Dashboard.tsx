@@ -198,6 +198,7 @@ function Dashboard() {
             {recentBirds.map((bird) => (
               <figure className="recent-bird-card" key={bird.scientificName}>
                 <img
+                  className={bird.isPlaceholder ? 'recent-bird-photo-placeholder' : undefined}
                   src={bird.imageUrl}
                   alt={bird.commonName}
                   loading="lazy"

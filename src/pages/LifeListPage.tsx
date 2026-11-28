@@ -96,7 +96,12 @@ function LifeListPage() {
           <div className="life-list-photo-grid">
             {birds.map((bird) => (
               <figure className="life-list-photo-card" key={bird.scientificName}>
-                <img src={bird.imageUrl} alt={bird.commonName} loading="lazy" />
+                <img
+                  className={bird.isPlaceholder ? 'life-list-photo-placeholder' : undefined}
+                  src={bird.imageUrl}
+                  alt={bird.commonName}
+                  loading="lazy"
+                />
                 <figcaption>
                   <h3>{bird.commonName}</h3>
                   <time dateTime={bird.observedDate}>{formatObservedDate(bird.observedDate)}</time>

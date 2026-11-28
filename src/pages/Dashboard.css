@@ -124,6 +124,11 @@
   background: var(--color-background);
 }
 
+.recent-bird-card img.recent-bird-photo-placeholder {
+  object-fit: contain;
+  padding: 24px;
+}
+
 .recent-bird-card figcaption {
   display: grid;
   gap: 6px;
