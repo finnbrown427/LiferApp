@@ -156,8 +156,8 @@ to the browser.
 4. First try a small batch, then run the full import:
 
    ```sh
-   npm run images:import -- NZ-species.csv --limit 20
-   npm run images:import -- NZ-species.csv
+   npm run images:import -- local-data/NZ-species.csv --limit 20
+   npm run images:import -- local-data/NZ-species.csv
    ```
 
    To replace a poor iNaturalist photo for one species, use its eBird species code
@@ -172,9 +172,22 @@ to the browser.
    existing image is retained if no different photo with an allowed license is
    available. Manual images are not replaced.
 
-The importer accepts only `cc0`, `cc-by`, and `cc-by-sa` licenses by default.
-It can be resumed safely; `--retry-failed` retries unresolved taxa and failed
-photo lookups. The `unresolved.csv` report lists species without an uploaded
-image. Generated CSVs and cached iNaturalist responses are ignored by Git.
+   To refresh several photos, put their eBird species codes (one per line) in
+   `local-data/refresh-species.txt`, then run:
+
+   ```sh
+   npm run images:refresh -- local-data/NZ-species.csv local-data/refresh-species.txt
+   ```
+
+   Blank lines and lines starting with `#` are ignored. Every code must exist in
+   the species CSV. Refreshes run one at a time; any failures are reported after
+   the remaining species have been attempted.
+
+The importer accepts `cc0`, `cc-by`, `cc-by-sa`, and `cc-by-nc` licenses by
+default. `cc-by-nc` photos may only be used non-commercially; preserve their
+attribution and license information. It can be resumed safely; `--retry-failed`
+retries unresolved taxa and failed photo lookups. The `unresolved.csv` report
+lists species without an uploaded image. Generated CSVs and cached iNaturalist
+responses are ignored by Git.
 Reimport your eBird life-list CSV after applying the migration to populate the
 observation dates and common names used by the dashboard's recent-bird cards.
