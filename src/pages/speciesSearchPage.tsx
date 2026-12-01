@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react'
 import Page from '../components/Page'
 import { useTrips } from '../contexts/TripsContext'
-import {
-  getTaxonBySpeciesCode,
-  type Taxon,
-} from '../data/ebird'
-import {
-  buildSpeciesSearchSuggestions,
-  type DestinationSpeciesSearchResult,
-} from '../data/trips'
-import {
-  loadSpeciesImagesByCodes,
-  type SpeciesImage,
-} from '../repositories/speciesImageRepository'
+import { getTaxonBySpeciesCode, type Taxon } from '../data/ebird'
+import { buildSpeciesSearchSuggestions, type DestinationSpeciesSearchResult } from '../data/trips'
+import { loadSpeciesImagesByCodes, type SpeciesImage } from '../repositories/speciesImageRepository'
 import './speciesSearchPage.css'
+
+const MAX_HOTSPOTS_PER_DESTINATION = 5
 
 type SearchPageState = {
   speciesCode: string
@@ -56,6 +49,7 @@ function SpeciesSearchPage({
   const trip = findTrip(tripId)
   const [searchState, setSearchState] = useState<SearchPageState | null>(null)
   const [speciesImageState, setSpeciesImageState] = useState<SpeciesImageState | null>(null)
+  const [searchRadiusKm, setSearchRadiusKm] = useState(25)
 
   useEffect(() => {
     if (!trip) return
@@ -137,6 +131,18 @@ function SpeciesSearchPage({
   const title = currentSearch?.status === 'success'
     ? `Hotspots for ${currentSearch.taxon.comName}`
     : 'Species search results'
+  const resultsWithinRadius = currentSearch?.status === 'success'
+    ? currentSearch.results.map((result) => (
+      result.status === 'success'
+        ? {
+            ...result,
+            hotspots: result.hotspots
+              .filter((hotspot) => hotspot.distanceKm <= searchRadiusKm)
+              .slice(0, MAX_HOTSPOTS_PER_DESTINATION),
+          }
+        : result
+    ))
+    : []
 
   return (
     <Page
@@ -149,6 +155,25 @@ function SpeciesSearchPage({
               <span>Hotspots for</span>
               <span>{currentSearch.taxon.comName}</span>
             </h1>
+            <div className="species-radius-control">
+              <div className="species-radius-label">
+                <label htmlFor="species-search-radius">Search radius</label>
+                <output htmlFor="species-search-radius">{searchRadiusKm} km</output>
+              </div>
+              <input
+                id="species-search-radius"
+                type="range"
+                min={5}
+                max={50}
+                step={5}
+                value={searchRadiusKm}
+                onChange={(event) => setSearchRadiusKm(Number(event.target.value))}
+              />
+              <div className="species-radius-range" aria-hidden="true">
+                <span>5 km</span>
+                <span>50 km</span>
+              </div>
+            </div>
             <p>
               Recent reports of <i>{currentSearch.taxon.comName}</i> along your trip.
             </p>
@@ -179,14 +204,14 @@ function SpeciesSearchPage({
             </p>
           )}
 
-          {currentSearch.results.length === 0 && (
+          {resultsWithinRadius.length === 0 && (
             <p className="species-results-status">
               This trip has no destinations to search yet.
             </p>
           )}
 
           <div className="species-destination-results">
-            {currentSearch.results.map((result, index) => (
+            {resultsWithinRadius.map((result, index) => (
               <section className="species-destination-result" key={result.destinationId}>
                 <header className="species-destination-heading">
                   <span className="species-destination-index">
@@ -208,7 +233,7 @@ function SpeciesSearchPage({
 
                 {result.status === 'success' && result.hotspots.length === 0 && (
                   <p className="species-results-status">
-                    No recent reports.
+                    No recent hotspot reports within {searchRadiusKm} km.
                   </p>
                 )}
 
@@ -222,8 +247,6 @@ function SpeciesSearchPage({
                           </a>
                           <p>
                             Last seen {formatLastSeen(hotspot.lastSeen)}
-                            {' · '}
-                            {hotspot.reports} {hotspot.reports === 1 ? 'report' : 'reports'}
                           </p>
                         </div>
                         <span aria-label={`Rank ${hotspotIndex + 1} by recency`}>

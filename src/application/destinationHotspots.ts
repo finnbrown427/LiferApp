@@ -2,34 +2,19 @@ import {
   hotspotsNearDestination,
   type DestinationHotspot,
 } from '../data/ebird'
+import { haversineDistanceKm } from '../utils/geography'
 
 const MIN_DISTANCE = 10
 
-const EARTH_RADIUS_KM = 6371
-
-function toRadians(degrees: number): number {
-  return (degrees * Math.PI) / 180
-}
-
-// Returns distance in kilometres
-function hotspotDistanceHelper(a: DestinationHotspot, b: DestinationHotspot): number {
-  const dLat = toRadians(b.lat - a.lat)
-  const dLng = toRadians(b.lng - a.lng)
-
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRadians(a.lat)) * Math.cos(toRadians(b.lat)) * Math.sin(dLng / 2) ** 2
-
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h))
-}
+export { haversineDistanceKm as hotspotDistanceHelper }
 
 // gets list of nearby hotspots from ebird data layer
 // then does/will do filtering/sorting operations on it before providing hotspots to the destination page
 export async function loadDestinationHotspots(
-  latitude: number,
-  longitude: number,
+  lat: number,
+  lng: number,
 ): Promise<DestinationHotspot[]> {
-  const hotspots = await hotspotsNearDestination(latitude, longitude)
+  const hotspots = await hotspotsNearDestination(lat, lng)
 
   const distanceFilteredHotspots: DestinationHotspot[] = []
 
@@ -37,7 +22,7 @@ export async function loadDestinationHotspots(
   for (let i = 0; i < hotspots.length; i++) {
     let tooCloseFlag = false
     for (let j = 0; j < distanceFilteredHotspots.length; j++) {
-      const distance = hotspotDistanceHelper(distanceFilteredHotspots[j], hotspots[i])
+      const distance = haversineDistanceKm(distanceFilteredHotspots[j], hotspots[i])
       if (distance < MIN_DISTANCE) {
         tooCloseFlag = true
       }

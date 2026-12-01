@@ -38,8 +38,8 @@ export async function loadTrips(profileId: string): Promise<Trip[]> {
       id: destination.geocoding_id,
       name: destination.name,
       country: destination.country ?? undefined,
-      latitude: destination.latitude,
-      longitude: destination.longitude,
+      lat: destination.latitude,
+      lng: destination.longitude,
     })),
   }))
 }

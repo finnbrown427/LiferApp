@@ -1,8 +1,8 @@
 export type Destination = {
   id: number
   name: string
-  latitude: number
-  longitude: number
+  lat: number
+  lng: number
   country?: string
 }
 

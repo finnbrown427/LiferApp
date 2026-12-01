@@ -12,8 +12,8 @@ export async function addDestination(tripId: string, destination: Destination): 
       geocoding_id: destination.id,
       name,
       country: destination.country ?? null,
-      latitude: destination.latitude,
-      longitude: destination.longitude,
+      latitude: destination.lat,
+      longitude: destination.lng,
     })
     .select('geocoding_id, name, country, latitude, longitude')
     .single()
@@ -24,8 +24,8 @@ export async function addDestination(tripId: string, destination: Destination): 
     id: data.geocoding_id,
     name: data.name,
     country: data.country ?? undefined,
-    latitude: data.latitude,
-    longitude: data.longitude,
+    lat: data.latitude,
+    lng: data.longitude,
   }
 }
 
