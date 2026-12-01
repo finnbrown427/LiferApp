@@ -1,0 +1,111 @@
+.species-results-intro {
+  margin: 0 0 20px;
+  color: var(--color-muted);
+}
+
+.species-results-status,
+.species-results-error {
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.species-results-status {
+  color: var(--color-muted);
+}
+
+.species-results-error {
+  color: #9a5148;
+}
+
+.species-destination-results {
+  display: grid;
+  gap: 16px;
+}
+
+.species-destination-result {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.species-destination-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.species-destination-index,
+.species-destination-count {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.species-destination-heading h2 {
+  flex: 1;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.species-hotspot-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.species-hotspot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.species-hotspot-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.species-hotspot-row a {
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.species-hotspot-row a:hover {
+  text-decoration: underline;
+}
+
+.species-hotspot-row p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.species-hotspot-row > span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .species-destination-result {
+    padding: 18px;
+  }
+
+  .species-destination-heading {
+    flex-wrap: wrap;
+  }
+
+  .species-destination-heading h2 {
+    flex-basis: calc(100% - 36px);
+  }
+}

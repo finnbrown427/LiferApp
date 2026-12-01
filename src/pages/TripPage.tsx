@@ -2,7 +2,9 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Link from '../components/Link'
 import Page from '../components/Page'
 import { useDestinationSearch } from '../application/destinationSearch'
+import { navigate } from '../utils/navigation'
 import type { Destination } from '../data/destination'
+import { searchSpecies, type Taxon } from '../data/ebird'
 import { destinationId } from '../data/trips'
 import { useTrips } from '../contexts/TripsContext'
 import './TripPage.css'
@@ -16,6 +18,40 @@ function TripPage({ tripId }: { tripId: string }) {
   const [destinationError, setDestinationError] = useState<string | null>(null)
   const [isAddingDestination, setIsAddingDestination] = useState(false)
   const searchResults = useDestinationSearch(destinationName)
+  const [speciesQuery, setSpeciesQuery] = useState('')
+  const [speciesOptions, setSpeciesOptions] = useState<Taxon[]>([])
+  const [selectedSpecies, setSelectedSpecies] = useState<Taxon | null>(null)
+  const [speciesSearchError, setSpeciesSearchError] = useState<string | null>(null)
+  const [isLoadingSpeciesOptions, setIsLoadingSpeciesOptions] = useState(false)
+
+  useEffect(() => {
+    const query = speciesQuery.trim()
+    if (query.length < 2 || selectedSpecies) return
+
+    let active = true
+    const timeout = window.setTimeout(() => {
+      setIsLoadingSpeciesOptions(true)
+      searchSpecies(query)
+        .then((species) => {
+          if (active) setSpeciesOptions(species)
+        })
+        .catch((error: unknown) => {
+          if (active) {
+            setSpeciesSearchError(
+              error instanceof Error ? error.message : 'Could not search species.',
+            )
+          }
+        })
+        .finally(() => {
+          if (active) setIsLoadingSpeciesOptions(false)
+        })
+    }, 250)
+
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+    }
+  }, [speciesQuery, selectedSpecies])
 
   useEffect(() => {
     if (!isModalOpen) return
@@ -59,8 +95,79 @@ function TripPage({ tripId }: { tripId: string }) {
     }
   }
 
+  const searchSpeciesHandler = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!selectedSpecies) return
+
+    navigate(`/trips/${tripId}/species-search/${selectedSpecies.speciesCode}`)
+  }
+
   return (
     <Page title={trip.name} backTo="/">
+      <section className="species-search-panel" aria-labelledby="species-search-title">
+        <div>
+          <h2 id="species-search-title">Find a species</h2>
+          <p>See recent hotspot reports for a species at each destination.</p>
+        </div>
+        <form className="species-search-form" onSubmit={searchSpeciesHandler}>
+          <label htmlFor="species-search-input">Species name</label>
+          <div className="species-search-controls">
+            <input
+              id="species-search-input"
+              type="search"
+              value={speciesQuery}
+              onChange={(event) => {
+                const query = event.target.value
+                setSpeciesQuery(query)
+                setSelectedSpecies(null)
+                setSpeciesOptions([])
+                setIsLoadingSpeciesOptions(false)
+                setSpeciesSearchError(null)
+              }}
+              placeholder="e.g. Kākā or Nestor meridionalis"
+              autoComplete="off"
+            />
+            <button
+              className="primary-button"
+              type="submit"
+              disabled={!selectedSpecies || trip.destinations.length === 0}
+            >
+              Search destinations
+            </button>
+          </div>
+
+          {isLoadingSpeciesOptions && <p className="species-search-message" role="status">Searching species...</p>}
+          {speciesSearchError && <p className="species-search-error" role="alert">{speciesSearchError}</p>}
+          {speciesOptions.length > 0 && (
+            <div className="species-search-options" aria-label="Species suggestions">
+              {speciesOptions.map((species) => (
+                <button
+                  key={species.speciesCode}
+                  type="button"
+                  className="species-search-option"
+                  onClick={() => {
+                    setSelectedSpecies(species)
+                    setSpeciesQuery(species.comName)
+                    setSpeciesOptions([])
+                    setIsLoadingSpeciesOptions(false)
+                  }}
+                >
+                  <span>{species.comName}</span>
+                  <i>{species.sciName}</i>
+                </button>
+              ))}
+            </div>
+          )}
+          {!isLoadingSpeciesOptions && !speciesSearchError && speciesQuery.trim().length >= 2
+            && !selectedSpecies && speciesOptions.length === 0 && (
+              <p className="species-search-message">No matching species found.</p>
+            )}
+          {trip.destinations.length === 0 && (
+            <p className="species-search-message">Add a destination before searching for hotspots.</p>
+          )}
+        </form>
+      </section>
+
       <section className="destination-section" aria-label="Destinations">
         <div className="destination-section-heading">
           <div className="section-heading">
