@@ -139,15 +139,17 @@ function SpeciesSearchPage({
     : 'Species search results'
 
   return (
-    <Page title={title} backTo={`/trips/${tripId}`}>
-      {currentSearch?.status === 'error' && (
-        <p className="species-results-error" role="alert">{currentSearch.error}</p>
-      )}
-      {!currentSearch && (
-        <p className="species-results-status" role="status">Searching destinations...</p>
-      )}
-      {currentSearch?.status === 'success' && (
-        <>
+    <Page
+      title={title}
+      backTo={`/trips/${tripId}`}
+      titleContent={currentSearch?.status === 'success' ? (
+        <header className="species-search-header">
+          <div className="species-search-heading">
+            <h1>{title}</h1>
+            <p>
+              Recent reports of <i>{currentSearch.taxon.comName}</i> along your trip.
+            </p>
+          </div>
           <figure className="species-hero">
             <img
               className={currentImageState?.image
@@ -157,14 +159,22 @@ function SpeciesSearchPage({
               alt={currentImageState?.image ? currentSearch.taxon.comName : ''}
             />
           </figure>
+        </header>
+      ) : undefined}
+    >
+      {currentSearch?.status === 'error' && (
+        <p className="species-results-error" role="alert">{currentSearch.error}</p>
+      )}
+      {!currentSearch && (
+        <p className="species-results-status" role="status">Searching destinations...</p>
+      )}
+      {currentSearch?.status === 'success' && (
+        <>
           {currentImageState?.error && (
             <p className="species-results-status" role="status">
               Could not load the species photo: {currentImageState.error}
             </p>
           )}
-          <p className="species-results-intro">
-            Recent reports of <i>{currentSearch.taxon.comName}</i> along your trip
-          </p>
 
           {currentSearch.results.length === 0 && (
             <p className="species-results-status">
@@ -195,7 +205,7 @@ function SpeciesSearchPage({
 
                 {result.status === 'success' && result.hotspots.length === 0 && (
                   <p className="species-results-status">
-                    No recent hotspot reports found within 25 km.
+                    No recent reports.
                   </p>
                 )}
 

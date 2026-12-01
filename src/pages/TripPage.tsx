@@ -149,7 +149,6 @@ function TripPage({ tripId }: { tripId: string }) {
       <section className="species-search-panel" aria-labelledby="species-search-title">
         <div>
           <h2 id="species-search-title">Find a species</h2>
-          <p>See where to find a specific species</p>
         </div>
         <form className="species-search-form" onSubmit={searchSpeciesHandler}>
           <label htmlFor="species-search-input">Species name</label>

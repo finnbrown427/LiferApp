@@ -61,7 +61,6 @@
 
 .species-search-controls button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
 }
 
 .species-search-options {

@@ -1,6 +1,35 @@
+.species-search-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 24px;
+  margin: 12px 0 24px;
+}
+
+.species-search-heading {
+  min-width: 0;
+}
+
+.species-search-heading h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.species-search-heading p {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+}
+
 .species-hero {
   overflow: hidden;
-  margin: 0 0 20px;
+  flex: 0 0 clamp(120px, 22vw, 220px);
+  width: clamp(120px, 22vw, 220px);
+  aspect-ratio: 1;
+  margin: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -10,29 +39,14 @@
 .species-hero-image {
   display: block;
   width: 100%;
-  height: clamp(220px, 42vw, 380px);
+  height: 100%;
   object-fit: cover;
   background: var(--color-background);
 }
 
 .species-hero-image--placeholder {
   object-fit: contain;
-  padding: 72px;
-}
-
-.species-hero-caption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 6px 16px;
-  padding: 12px 16px;
-  color: var(--color-muted);
-  font-size: 13px;
-}
-
-.species-results-intro {
-  margin: 0 0 20px;
-  color: var(--color-muted);
+  padding: 24px;
 }
 
 .species-results-status,
@@ -129,6 +143,19 @@
 }
 
 @media (max-width: 560px) {
+  .species-search-header {
+    gap: 14px;
+  }
+
+  .species-hero {
+    flex-basis: clamp(112px, 30vw, 140px);
+    width: clamp(112px, 30vw, 140px);
+  }
+
+  .species-search-heading h1 {
+    font-size: clamp(28px, 8vw, 40px);
+  }
+
   .species-destination-result {
     padding: 18px;
   }
