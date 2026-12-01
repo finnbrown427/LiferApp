@@ -1,18 +1,9 @@
 import { useEffect, useState } from 'react'
 import Page from '../components/Page'
 import { useTrips } from '../contexts/TripsContext'
-import {
-  getTaxonBySpeciesCode,
-  type Taxon,
-} from '../data/ebird'
-import {
-  buildSpeciesSearchSuggestions,
-  type DestinationSpeciesSearchResult,
-} from '../data/trips'
-import {
-  loadSpeciesImagesByCodes,
-  type SpeciesImage,
-} from '../repositories/speciesImageRepository'
+import { getTaxonBySpeciesCode, type Taxon } from '../data/ebird'
+import { buildSpeciesSearchSuggestions, type DestinationSpeciesSearchResult } from '../data/trips'
+import { loadSpeciesImagesByCodes, type SpeciesImage } from '../repositories/speciesImageRepository'
 import './speciesSearchPage.css'
 
 type SearchPageState = {
@@ -56,6 +47,7 @@ function SpeciesSearchPage({
   const trip = findTrip(tripId)
   const [searchState, setSearchState] = useState<SearchPageState | null>(null)
   const [speciesImageState, setSpeciesImageState] = useState<SpeciesImageState | null>(null)
+  const [searchRadiusKm, setSearchRadiusKm] = useState(25)
 
   useEffect(() => {
     if (!trip) return
@@ -149,6 +141,25 @@ function SpeciesSearchPage({
               <span>Hotspots for</span>
               <span>{currentSearch.taxon.comName}</span>
             </h1>
+            <div className="species-radius-control">
+              <div className="species-radius-label">
+                <label htmlFor="species-search-radius">Search radius</label>
+                <output htmlFor="species-search-radius">{searchRadiusKm} km</output>
+              </div>
+              <input
+                id="species-search-radius"
+                type="range"
+                min={5}
+                max={50}
+                step={5}
+                value={searchRadiusKm}
+                onChange={(event) => setSearchRadiusKm(Number(event.target.value))}
+              />
+              <div className="species-radius-range" aria-hidden="true">
+                <span>5 km</span>
+                <span>50 km</span>
+              </div>
+            </div>
             <p>
               Recent reports of <i>{currentSearch.taxon.comName}</i> along your trip.
             </p>

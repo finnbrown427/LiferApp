@@ -196,7 +196,7 @@ export async function hotspotsForSpecies(
   lng: number,
   speciesCode: string,
   days = 30,
-  dist = 25
+  dist = 50
 ): Promise<RankedHotspot[]> {
   const params = new URLSearchParams({
     lat: String(lat),
@@ -269,8 +269,8 @@ export async function recentSpeciesAtHotspot(
 
 /** Hotspots near coordinates, ranked by total species observed at each location. */
 export async function hotspotsNearDestination(
-  latitude: number,
-  longitude: number,
+  lat: number,
+  lng: number,
   distanceKm = 25
 ): Promise<DestinationHotspot[]> {
   const hotspots = await api<Array<{
@@ -280,7 +280,7 @@ export async function hotspotsNearDestination(
     lng: number;
     numSpeciesAllTime?: number;
   }>>(
-    `/ref/hotspot/geo?lat=${latitude}&lng=${longitude}&dist=${distanceKm}&fmt=json&cap=500`
+    `/ref/hotspot/geo?lat=${lat}&lng=${lng}&dist=${distanceKm}&fmt=json&cap=500`
   );
 
   return hotspots

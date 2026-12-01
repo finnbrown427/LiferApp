@@ -43,7 +43,7 @@ function DestinationPage({ tripId, destinationId }: { tripId: string; destinatio
     setSpeciesByHotspot({})
     setIsLoadingSpecies(false)
 
-    loadDestinationHotspots(destination.latitude, destination.longitude)
+    loadDestinationHotspots(destination.lat, destination.lng)
       .then((results) => {
         if (active) setHotspots(results)
       })
