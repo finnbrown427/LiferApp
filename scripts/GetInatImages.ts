@@ -22,7 +22,7 @@ const API = "https://api.inaturalist.org/v1";
 const USER_AGENT = "liferapp-species-image-importer/1.0";
 const BUCKET = "species-images";
 const BATCH = 30;
-const DEFAULT_ALLOWED = "cc0,cc-by,cc-by-sa";
+const DEFAULT_ALLOWED = "cc0,cc-by,cc-by-sa,cc-by-nc";
 
 export interface INatPhoto {
   id?: number;

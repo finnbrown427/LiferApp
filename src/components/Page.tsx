@@ -6,11 +6,12 @@ import { navigate } from '../utils/navigation'
 
 type PageProps = {
   title: string
+  titleContent?: ReactNode
   backTo?: string
   children?: ReactNode
 }
 
-function Page({ title, backTo, children }: PageProps) {
+function Page({ title, titleContent, backTo, children }: PageProps) {
   const {
     profiles,
     profilesLoading,
@@ -46,7 +47,7 @@ function Page({ title, backTo, children }: PageProps) {
         </label>
       </div>
       {profilesError && <p role="alert">Could not load profiles: {profilesError}</p>}
-      <h1>{title}</h1>
+      {titleContent ?? <h1>{title}</h1>}
       {children}
     </main>
   )

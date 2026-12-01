@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "species:export": "node --env-file=.dev.vars --import tsx scripts/getRegionSpecies.ts",
-    "images:import": "node --env-file=.env --import tsx scripts/GetInatImages.ts"
+    "images:import": "node --env-file=.env --import tsx scripts/GetInatImages.ts",
+    "images:refresh": "node --env-file=.env --import tsx scripts/RefreshSpeciesImages.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
