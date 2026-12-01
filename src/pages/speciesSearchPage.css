@@ -19,6 +19,10 @@
   letter-spacing: -0.04em;
 }
 
+.species-search-heading h1 span {
+  display: block;
+}
+
 .species-search-heading p {
   margin: 12px 0 0;
   color: var(--color-muted);
@@ -26,8 +30,8 @@
 
 .species-hero {
   overflow: hidden;
-  flex: 0 0 clamp(120px, 22vw, 220px);
-  width: clamp(120px, 22vw, 220px);
+  flex: 0 0 clamp(80px, 15vw, 147px);
+  width: clamp(80px, 15vw, 147px);
   aspect-ratio: 1;
   margin: 0;
   border: 1px solid var(--color-border);
@@ -148,8 +152,8 @@
   }
 
   .species-hero {
-    flex-basis: clamp(112px, 30vw, 140px);
-    width: clamp(112px, 30vw, 140px);
+    flex-basis: clamp(75px, 20vw, 94px);
+    width: clamp(75px, 20vw, 94px);
   }
 
   .species-search-heading h1 {

@@ -145,7 +145,10 @@ function SpeciesSearchPage({
       titleContent={currentSearch?.status === 'success' ? (
         <header className="species-search-header">
           <div className="species-search-heading">
-            <h1>{title}</h1>
+            <h1>
+              <span>Hotspots for</span>
+              <span>{currentSearch.taxon.comName}</span>
+            </h1>
             <p>
               Recent reports of <i>{currentSearch.taxon.comName}</i> along your trip.
             </p>
