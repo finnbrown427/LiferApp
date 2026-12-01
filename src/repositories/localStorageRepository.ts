@@ -1,4 +1,3 @@
-// import type { Destination } from '../data/destination'
 import { type Trip } from '../data/trips'
 
 const LIFE_LISTS_KEY = 'lifer.lifeLists'
@@ -48,40 +47,6 @@ export function loadLifeLists(): Record<string, string[]> {
 export function saveLifeLists(lifeLists: Record<string, string[]>): void {
   localStorage.setItem(LIFE_LISTS_KEY, JSON.stringify(lifeLists))
 }
-
-// function isDestination(value: unknown): value is Destination {
-//   if (typeof value !== 'object' || value === null) return false
-
-//   const destination = value as Record<string, unknown>
-//   return typeof destination.id === 'number'
-//     && typeof destination.name === 'string'
-//     && typeof destination.latitude === 'number'
-//     && typeof destination.longitude === 'number'
-//     && (destination.country === undefined || typeof destination.country === 'string')
-// }
-
-// function isTrip(value: unknown): value is Trip {
-//   if (typeof value !== 'object' || value === null) return false
-
-//   const trip = value as Record<string, unknown>
-//   return typeof trip.id === 'string'
-//     && typeof trip.userId === 'string'
-//     && typeof trip.name === 'string'
-//     && Array.isArray(trip.destinations)
-//     && trip.destinations.every(isDestination)
-// }
-
-// export function loadTrips(): Trip[] {
-//   const saved = localStorage.getItem(TRIPS_KEY)
-//   if (saved === null) return initialTrips
-
-//   const parsed: unknown = JSON.parse(saved)
-//   if (!Array.isArray(parsed) || !parsed.every(isTrip)) {
-//     throw new Error('Saved trips have an invalid format.')
-//   }
-
-//   return parsed
-// }
 
 export function saveTrips(trips: Trip[]): void {
   localStorage.setItem(TRIPS_KEY, JSON.stringify(trips))
