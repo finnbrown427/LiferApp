@@ -9,6 +9,10 @@ import {
   buildSpeciesSearchSuggestions,
   type DestinationSpeciesSearchResult,
 } from '../data/trips'
+import {
+  loadSpeciesImagesByCodes,
+  type SpeciesImage,
+} from '../repositories/speciesImageRepository'
 import './speciesSearchPage.css'
 
 type SearchPageState = {
@@ -24,6 +28,12 @@ type SearchPageState = {
       error: string
     }
 )
+
+type SpeciesImageState = {
+  speciesCode: string
+  image: SpeciesImage | null
+  error: string | null
+}
 
 function formatLastSeen(value: string): string {
   const date = new Date(value.replace(' ', 'T'))
@@ -45,6 +55,7 @@ function SpeciesSearchPage({
   const { findTrip, isLoading: isLoadingTrips } = useTrips()
   const trip = findTrip(tripId)
   const [searchState, setSearchState] = useState<SearchPageState | null>(null)
+  const [speciesImageState, setSpeciesImageState] = useState<SpeciesImageState | null>(null)
 
   useEffect(() => {
     if (!trip) return
@@ -84,6 +95,33 @@ function SpeciesSearchPage({
     }
   }, [speciesCode, trip])
 
+  useEffect(() => {
+    let active = true
+    loadSpeciesImagesByCodes([speciesCode])
+      .then((images) => {
+        if (active) {
+          setSpeciesImageState({
+            speciesCode,
+            image: images[speciesCode] ?? null,
+            error: null,
+          })
+        }
+      })
+      .catch((cause: unknown) => {
+        if (active) {
+          setSpeciesImageState({
+            speciesCode,
+            image: null,
+            error: cause instanceof Error ? cause.message : 'Could not load the species photo.',
+          })
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [speciesCode])
+
   if (isLoadingTrips) {
     return <Page title="Loading trip..." backTo="/" />
   }
@@ -93,6 +131,9 @@ function SpeciesSearchPage({
   }
 
   const currentSearch = searchState?.speciesCode === speciesCode ? searchState : null
+  const currentImageState = speciesImageState?.speciesCode === speciesCode
+    ? speciesImageState
+    : null
   const title = currentSearch?.status === 'success'
     ? `Hotspots for ${currentSearch.taxon.comName}`
     : 'Species search results'
@@ -107,9 +148,22 @@ function SpeciesSearchPage({
       )}
       {currentSearch?.status === 'success' && (
         <>
+          <figure className="species-hero">
+            <img
+              className={currentImageState?.image
+                ? 'species-hero-image'
+                : 'species-hero-image species-hero-image--placeholder'}
+              src={currentImageState?.image?.imageUrl ?? '/favicon.png'}
+              alt={currentImageState?.image ? currentSearch.taxon.comName : ''}
+            />
+          </figure>
+          {currentImageState?.error && (
+            <p className="species-results-status" role="status">
+              Could not load the species photo: {currentImageState.error}
+            </p>
+          )}
           <p className="species-results-intro">
-            Recent reports of <i>{currentSearch.taxon.sciName}</i> near each destination,
-            ranked by latest sighting.
+            Recent reports of <i>{currentSearch.taxon.comName}</i> along your trip
           </p>
 
           {currentSearch.results.length === 0 && (

@@ -228,7 +228,7 @@ export async function hotspotsForSpecies(
 
   return [...byLocation.values()].sort(
     (a, b) => b.lastSeen.localeCompare(a.lastSeen) || b.reports - a.reports
-  );
+  ).slice(0, 5);
 }
 
 /** Species ranked by individual count in each species' latest recent observation. */

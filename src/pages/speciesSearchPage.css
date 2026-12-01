@@ -1,3 +1,35 @@
+.species-hero {
+  overflow: hidden;
+  margin: 0 0 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.species-hero-image {
+  display: block;
+  width: 100%;
+  height: clamp(220px, 42vw, 380px);
+  object-fit: cover;
+  background: var(--color-background);
+}
+
+.species-hero-image--placeholder {
+  object-fit: contain;
+  padding: 72px;
+}
+
+.species-hero-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 12px 16px;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
 .species-results-intro {
   margin: 0 0 20px;
   color: var(--color-muted);
