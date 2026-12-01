@@ -3,6 +3,7 @@
 
 import Papa from 'papaparse';
 import type { LifeListEntry } from './lifeList'
+import { haversineDistanceKm } from '../utils/geography'
 
 const BASE = "/api/ebird";
 
@@ -32,9 +33,15 @@ type Observation = {
   howMany?: number | null;
 };
 
+type GeoObservation = Observation & {
+  lat: number
+  lng: number
+}
+
 export type RankedHotspot = {
   locId: string;
   locName: string;
+  distanceKm: number;
   reports: number;
   lastSeen: string;
   url: string;
@@ -196,7 +203,7 @@ export async function hotspotsForSpecies(
   lng: number,
   speciesCode: string,
   days = 30,
-  dist = 25
+  dist = 50
 ): Promise<RankedHotspot[]> {
   const params = new URLSearchParams({
     lat: String(lat),
@@ -205,12 +212,16 @@ export async function hotspotsForSpecies(
     dist: String(dist),
     hotspot: 'true',
   })
-  const obs = await api<Observation[]>(
+  const obs = await api<GeoObservation[]>(
     `/data/obs/geo/recent/${encodeURIComponent(speciesCode)}?${params}`
   );
 
   const byLocation = new Map<string, RankedHotspot>();
   for (const o of obs) {
+    const distanceKm = haversineDistanceKm(
+      { lat, lng },
+      { lat: o.lat, lng: o.lng },
+    )
     const existing = byLocation.get(o.locId);
     if (existing) {
       existing.reports += 1;
@@ -219,6 +230,7 @@ export async function hotspotsForSpecies(
       byLocation.set(o.locId, {
         locId: o.locId,
         locName: o.locName,
+        distanceKm,
         reports: 1,
         lastSeen: o.obsDt,
         url: `https://ebird.org/hotspot/${o.locId}`,
@@ -228,7 +240,7 @@ export async function hotspotsForSpecies(
 
   return [...byLocation.values()].sort(
     (a, b) => b.lastSeen.localeCompare(a.lastSeen) || b.reports - a.reports
-  ).slice(0, 5);
+  );
 }
 
 /** Species ranked by individual count in each species' latest recent observation. */
@@ -269,8 +281,8 @@ export async function recentSpeciesAtHotspot(
 
 /** Hotspots near coordinates, ranked by total species observed at each location. */
 export async function hotspotsNearDestination(
-  latitude: number,
-  longitude: number,
+  lat: number,
+  lng: number,
   distanceKm = 25
 ): Promise<DestinationHotspot[]> {
   const hotspots = await api<Array<{
@@ -280,7 +292,7 @@ export async function hotspotsNearDestination(
     lng: number;
     numSpeciesAllTime?: number;
   }>>(
-    `/ref/hotspot/geo?lat=${latitude}&lng=${longitude}&dist=${distanceKm}&fmt=json&cap=500`
+    `/ref/hotspot/geo?lat=${lat}&lng=${lng}&dist=${distanceKm}&fmt=json&cap=500`
   );
 
   return hotspots
