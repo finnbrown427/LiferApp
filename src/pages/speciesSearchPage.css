@@ -190,6 +190,10 @@
     gap: 14px;
   }
 
+  .species-search-heading p {
+    display: none;
+  }
+
   .species-hero {
     flex-basis: clamp(100px, 26.5vw, 125px);
     width: clamp(100px, 26.5vw, 125px);
