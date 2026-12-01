@@ -3,6 +3,7 @@ import './App.css'
 import DestinationPage from './pages/DestinationPage'
 import Dashboard from './pages/Dashboard'
 import TripPage from './pages/TripPage'
+import SpeciesSearchPage from './pages/speciesSearchPage'
 import LifeListPage from './pages/LifeListPage'
 import Page from './components/Page'
 import AuthPage from './pages/AuthPage'
@@ -28,6 +29,16 @@ function AppRoutes() {
   const destinationMatch = path.match(/^\/trips\/([^/]+)\/destinations\/([^/]+)\/?$/)
   if (destinationMatch) {
     return <DestinationPage tripId={destinationMatch[1]} destinationId={destinationMatch[2]} />
+  }
+
+  const speciesSearchMatch = path.match(/^\/trips\/([^/]+)\/species-search\/([^/]+)\/?$/)
+  if (speciesSearchMatch) {
+    return (
+      <SpeciesSearchPage
+        tripId={speciesSearchMatch[1]}
+        speciesCode={speciesSearchMatch[2]}
+      />
+    )
   }
 
   const tripMatch = path.match(/^\/trips\/([^/]+)\/?$/)

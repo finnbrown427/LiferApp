@@ -134,6 +134,31 @@ function getTaxonomy(): Promise<Taxon[]> {
   return taxonomyPromise;
 }
 
+export async function searchSpecies(query: string): Promise<Taxon[]> {
+  const normalizedQuery = query.trim().toLowerCase()
+  if (!normalizedQuery) return []
+
+  return (await getTaxonomy())
+    .filter((taxon) =>
+      taxon.comName.toLowerCase().includes(normalizedQuery)
+      || taxon.sciName.toLowerCase().includes(normalizedQuery),
+    )
+    .sort((a, b) => {
+      const aStartsWithQuery = [a.comName, a.sciName]
+        .some((name) => name.toLowerCase().startsWith(normalizedQuery))
+      const bStartsWithQuery = [b.comName, b.sciName]
+        .some((name) => name.toLowerCase().startsWith(normalizedQuery))
+
+      return Number(bStartsWithQuery) - Number(aStartsWithQuery)
+        || a.comName.localeCompare(b.comName)
+    })
+    .slice(0, 8)
+}
+
+export async function getTaxonBySpeciesCode(speciesCode: string): Promise<Taxon | undefined> {
+  return (await getTaxonomy()).find((taxon) => taxon.speciesCode === speciesCode)
+}
+
 /**
  * Species reported in a region.
  * Pass recentDays (1-30) for what's been seen lately; omit it for every species ever reported.
@@ -164,16 +189,24 @@ export function missingSpecies(regionSpecies: Taxon[], lifeList: Set<string>): T
 }
 
 /**
- * Hotspots where a species was reported recently, ranked by number of recent reports, then recency.
- * This is a proxy for "best": the page at `url` has eBird's own bar chart for a closer look.
+ * Hotspots near a destination where a species was reported recently, ranked by recency.
  */
 export async function hotspotsForSpecies(
-  regionCode: string,
+  lat: number,
+  lng: number,
   speciesCode: string,
-  days = 30
+  days = 30,
+  dist = 25
 ): Promise<RankedHotspot[]> {
+  const params = new URLSearchParams({
+    lat: String(lat),
+    lng: String(lng),
+    back: String(days),
+    dist: String(dist),
+    hotspot: 'true',
+  })
   const obs = await api<Observation[]>(
-    `/data/obs/${regionCode}/recent/${speciesCode}?back=${days}&hotspot=true`
+    `/data/obs/geo/recent/${encodeURIComponent(speciesCode)}?${params}`
   );
 
   const byLocation = new Map<string, RankedHotspot>();
@@ -194,8 +227,8 @@ export async function hotspotsForSpecies(
   }
 
   return [...byLocation.values()].sort(
-    (a, b) => b.reports - a.reports || b.lastSeen.localeCompare(a.lastSeen)
-  );
+    (a, b) => b.lastSeen.localeCompare(a.lastSeen) || b.reports - a.reports
+  ).slice(0, 5);
 }
 
 /** Species ranked by individual count in each species' latest recent observation. */

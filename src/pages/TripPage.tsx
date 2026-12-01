@@ -2,10 +2,22 @@ import { useEffect, useState, type FormEvent } from 'react'
 import Link from '../components/Link'
 import Page from '../components/Page'
 import { useDestinationSearch } from '../application/destinationSearch'
+import { navigate } from '../utils/navigation'
 import type { Destination } from '../data/destination'
+import { searchSpecies, type Taxon } from '../data/ebird'
 import { destinationId } from '../data/trips'
+import {
+  loadSpeciesImagesByCodes,
+  type SpeciesImage,
+} from '../repositories/speciesImageRepository'
 import { useTrips } from '../contexts/TripsContext'
 import './TripPage.css'
+
+type SpeciesOptionImages = {
+  speciesCodes: string[]
+  images: Record<string, SpeciesImage>
+  error: string | null
+}
 
 function TripPage({ tripId }: { tripId: string }) {
   const { findTrip, addDestination } = useTrips()
@@ -16,6 +28,72 @@ function TripPage({ tripId }: { tripId: string }) {
   const [destinationError, setDestinationError] = useState<string | null>(null)
   const [isAddingDestination, setIsAddingDestination] = useState(false)
   const searchResults = useDestinationSearch(destinationName)
+  const [speciesQuery, setSpeciesQuery] = useState('')
+  const [speciesOptions, setSpeciesOptions] = useState<Taxon[]>([])
+  const [selectedSpecies, setSelectedSpecies] = useState<Taxon | null>(null)
+  const [speciesSearchError, setSpeciesSearchError] = useState<string | null>(null)
+  const [isLoadingSpeciesOptions, setIsLoadingSpeciesOptions] = useState(false)
+  const [speciesOptionImages, setSpeciesOptionImages] = useState<SpeciesOptionImages | null>(null)
+
+  const optionImagesMatch = speciesOptionImages?.speciesCodes.length === speciesOptions.length
+    && speciesOptions.every(
+      (species, index) => speciesOptionImages.speciesCodes[index] === species.speciesCode,
+    )
+  const speciesImages = optionImagesMatch ? speciesOptionImages.images : {}
+  const speciesImageError = optionImagesMatch ? speciesOptionImages.error : null
+
+  useEffect(() => {
+    const query = speciesQuery.trim()
+    if (query.length < 2 || selectedSpecies) return
+
+    let active = true
+    const timeout = window.setTimeout(() => {
+      setIsLoadingSpeciesOptions(true)
+      searchSpecies(query)
+        .then((species) => {
+          if (active) setSpeciesOptions(species)
+        })
+        .catch((error: unknown) => {
+          if (active) {
+            setSpeciesSearchError(
+              error instanceof Error ? error.message : 'Could not search species.',
+            )
+          }
+        })
+        .finally(() => {
+          if (active) setIsLoadingSpeciesOptions(false)
+        })
+    }, 250)
+
+    return () => {
+      active = false
+      window.clearTimeout(timeout)
+    }
+  }, [speciesQuery, selectedSpecies])
+
+  useEffect(() => {
+    if (speciesOptions.length === 0) return
+
+    let active = true
+    const speciesCodes = speciesOptions.map((species) => species.speciesCode)
+    loadSpeciesImagesByCodes(speciesCodes)
+      .then((images) => {
+        if (active) setSpeciesOptionImages({ speciesCodes, images, error: null })
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setSpeciesOptionImages({
+            speciesCodes,
+            images: {},
+            error: error instanceof Error ? error.message : 'Could not load species photos.',
+          })
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [speciesOptions])
 
   useEffect(() => {
     if (!isModalOpen) return
@@ -59,8 +137,103 @@ function TripPage({ tripId }: { tripId: string }) {
     }
   }
 
+  const searchSpeciesHandler = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!selectedSpecies) return
+
+    navigate(`/trips/${tripId}/species-search/${selectedSpecies.speciesCode}`)
+  }
+
   return (
     <Page title={trip.name} backTo="/">
+      <section className="species-search-panel" aria-labelledby="species-search-title">
+        <div>
+          <h2 id="species-search-title">Find a species</h2>
+        </div>
+        <form className="species-search-form" onSubmit={searchSpeciesHandler}>
+          <label htmlFor="species-search-input">Species name</label>
+          <div className="species-search-controls">
+            <input
+              id="species-search-input"
+              type="search"
+              value={speciesQuery}
+              onChange={(event) => {
+                const query = event.target.value
+                setSpeciesQuery(query)
+                setSelectedSpecies(null)
+                setSpeciesOptions([])
+                setIsLoadingSpeciesOptions(false)
+                setSpeciesSearchError(null)
+                setSpeciesOptionImages(null)
+              }}
+              placeholder="e.g. Green Heron"
+              autoComplete="off"
+            />
+            <button
+              className="primary-button"
+              type="submit"
+              disabled={!selectedSpecies || trip.destinations.length === 0}
+            >
+              Search destinations
+            </button>
+          </div>
+
+          {isLoadingSpeciesOptions && <p className="species-search-message" role="status">Searching species...</p>}
+          {speciesSearchError && <p className="species-search-error" role="alert">{speciesSearchError}</p>}
+          {speciesOptions.length > 0 && (
+            <div className="species-search-options" aria-label="Species suggestions">
+              {speciesOptions.map((species) => (
+                <button
+                  key={species.speciesCode}
+                  type="button"
+                  className="species-search-option"
+                  onClick={() => {
+                    setSelectedSpecies(species)
+                    setSpeciesQuery(species.comName)
+                    setSpeciesOptions([])
+                    setIsLoadingSpeciesOptions(false)
+                  }}
+                >
+                  <img
+                    className={speciesImages[species.speciesCode]
+                      ? 'species-search-option-image'
+                      : 'species-search-option-image species-search-option-image--placeholder'}
+                    src={speciesImages[species.speciesCode]?.imageUrl ?? '/favicon.png'}
+                    alt=""
+                    loading="lazy"
+                  />
+                  <span className="species-search-option-copy">
+                    <span>{species.comName}</span>
+                    <i>{species.sciName}</i>
+                    {(speciesImages[species.speciesCode]?.attribution
+                      || speciesImages[species.speciesCode]?.licenseCode) && (
+                      <small>
+                        Photo: {[
+                          speciesImages[species.speciesCode].attribution,
+                          speciesImages[species.speciesCode].licenseCode,
+                        ].filter(Boolean).join(' · ')}
+                      </small>
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+          {speciesImageError && (
+            <p className="species-search-error" role="status">
+              Could not load suggestion photos: {speciesImageError}
+            </p>
+          )}
+          {!isLoadingSpeciesOptions && !speciesSearchError && speciesQuery.trim().length >= 2
+            && !selectedSpecies && speciesOptions.length === 0 && (
+              <p className="species-search-message">No matching species found.</p>
+            )}
+          {trip.destinations.length === 0 && (
+            <p className="species-search-message">Add a destination before searching for hotspots.</p>
+          )}
+        </form>
+      </section>
+
       <section className="destination-section" aria-label="Destinations">
         <div className="destination-section-heading">
           <div className="section-heading">

@@ -79,6 +79,22 @@ function isAllowedRequest(path: string[], searchParams: URLSearchParams): boolea
     path.length === 5
     && path[0] === 'data'
     && path[1] === 'obs'
+    && path[2] === 'geo'
+    && path[3] === 'recent'
+    && SPECIES_CODE_PATTERN.test(path[4])
+  ) {
+    return hasOnlyParams(searchParams, ['lat', 'lng', 'dist', 'back', 'hotspot'])
+      && hasNumberParam(searchParams, 'lat', -90, 90)
+      && hasNumberParam(searchParams, 'lng', -180, 180)
+      && hasNumberParam(searchParams, 'dist', 0, 50)
+      && hasIntegerParam(searchParams, 'back', 1, 30)
+      && searchParams.get('hotspot') === 'true'
+  }
+
+  if (
+    path.length === 5
+    && path[0] === 'data'
+    && path[1] === 'obs'
     && REGION_CODE_PATTERN.test(path[2])
     && path[3] === 'recent'
     && SPECIES_CODE_PATTERN.test(path[4])

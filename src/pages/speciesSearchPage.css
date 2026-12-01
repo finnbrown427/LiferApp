@@ -1,0 +1,174 @@
+.species-search-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 24px;
+  margin: 12px 0 24px;
+}
+
+.species-search-heading {
+  min-width: 0;
+}
+
+.species-search-heading h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.species-search-heading h1 span {
+  display: block;
+}
+
+.species-search-heading p {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+}
+
+.species-hero {
+  overflow: hidden;
+  flex: 0 0 clamp(80px, 15vw, 147px);
+  width: clamp(80px, 15vw, 147px);
+  aspect-ratio: 1;
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.species-hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--color-background);
+}
+
+.species-hero-image--placeholder {
+  object-fit: contain;
+  padding: 24px;
+}
+
+.species-results-status,
+.species-results-error {
+  margin: 12px 0;
+  font-size: 14px;
+}
+
+.species-results-status {
+  color: var(--color-muted);
+}
+
+.species-results-error {
+  color: #9a5148;
+}
+
+.species-destination-results {
+  display: grid;
+  gap: 16px;
+}
+
+.species-destination-result {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.species-destination-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.species-destination-index,
+.species-destination-count {
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.species-destination-heading h2 {
+  flex: 1;
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 400;
+}
+
+.species-hotspot-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.species-hotspot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.species-hotspot-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.species-hotspot-row a {
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  text-decoration: none;
+}
+
+.species-hotspot-row a:hover {
+  text-decoration: underline;
+}
+
+.species-hotspot-row p {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.species-hotspot-row > span {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+@media (max-width: 560px) {
+  .species-search-header {
+    gap: 14px;
+  }
+
+  .species-hero {
+    flex-basis: clamp(75px, 20vw, 94px);
+    width: clamp(75px, 20vw, 94px);
+  }
+
+  .species-search-heading h1 {
+    font-size: clamp(28px, 8vw, 40px);
+  }
+
+  .species-destination-result {
+    padding: 18px;
+  }
+
+  .species-destination-heading {
+    flex-wrap: wrap;
+  }
+
+  .species-destination-heading h2 {
+    flex-basis: calc(100% - 36px);
+  }
+}

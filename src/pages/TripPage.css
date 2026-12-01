@@ -3,6 +3,135 @@
   padding-top: 20px;
 }
 
+.species-search-panel {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 28px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 24px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.species-search-panel h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 26px;
+  font-weight: 400;
+}
+
+.species-search-panel > div > p,
+.species-search-message {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.species-search-form {
+  display: grid;
+  gap: 8px;
+}
+
+.species-search-form label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.species-search-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.species-search-controls input {
+  min-width: 0;
+  flex: 1;
+  height: 46px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  background: #fff;
+  color: var(--color-text);
+}
+
+.species-search-controls input:focus {
+  border-color: var(--color-primary);
+  outline: 3px solid rgba(47, 93, 80, 0.12);
+}
+
+.species-search-controls button:disabled {
+  cursor: not-allowed;
+}
+
+.species-search-options {
+  display: grid;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.species-search-option {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.species-search-option-image {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  background: var(--color-background);
+}
+
+.species-search-option-image--placeholder {
+  object-fit: contain;
+  padding: 8px;
+}
+
+.species-search-option-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.species-search-option:last-child {
+  border-bottom: 0;
+}
+
+.species-search-option:hover,
+.species-search-option:focus-visible {
+  background: rgba(47, 93, 80, 0.06);
+}
+
+.species-search-option i {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.species-search-option small {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.species-search-error {
+  margin: 0;
+  color: #9a5148;
+  font-size: 14px;
+}
+
 .section-heading {
   display: flex;
   align-items: baseline;
@@ -240,4 +369,14 @@
 .destination-arrow {
   color: var(--color-muted);
   font-size: 18px;
+}
+
+@media (max-width: 560px) {
+  .species-search-panel {
+    padding: 18px;
+  }
+
+  .species-search-controls {
+    flex-direction: column;
+  }
 }
