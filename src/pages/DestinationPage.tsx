@@ -264,7 +264,7 @@ function DestinationPage({ tripId, destinationId }: { tripId: string; destinatio
                       {hotspot.locName}
                     </a>
                     <p>{hotspot.totalSpecies} species seen all time</p>
-                    {useTargetRanking && result && !result.error && lifeList && (
+                    {result && !result.error && lifeList && (
                       <p>
                         {result.species
                           .filter((species) => !lifeList.has(species.sciName.toLowerCase())).length}
