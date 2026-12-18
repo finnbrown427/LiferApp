@@ -7,7 +7,30 @@
 }
 
 .destination-section-heading {
+  display: block;
   margin-bottom: 16px;
+}
+
+.destination-section-heading .section-heading {
+  margin-bottom: 8px;
+}
+
+.hotspot-ranking-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hotspot-ranking-control select {
+  min-height: 38px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .hotspot-status {
@@ -32,6 +55,36 @@
   padding: 0;
 }
 
+.hotspot-species-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.hotspot-species-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  flex: 0 0 auto;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0 12px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.hotspot-species-toggle:hover {
+  border-color: var(--color-primary);
+  background: var(--color-background);
+}
+
 .hotspot-row {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr) 12px;
@@ -53,7 +106,7 @@
 }
 
 .hotspot-recent-species h3 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 15px;
 }
 

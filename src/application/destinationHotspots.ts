@@ -5,6 +5,7 @@ import {
 import { haversineDistanceKm } from '../utils/geography'
 
 const MIN_DISTANCE = 10
+export const DESTINATION_HOTSPOT_CANDIDATE_LIMIT = 20
 
 export { haversineDistanceKm as hotspotDistanceHelper }
 
@@ -32,7 +33,5 @@ export async function loadDestinationHotspots(
     }
   }
 
-  // TODO: add species diversification option
-
-  return distanceFilteredHotspots.slice(0,5)
+  return distanceFilteredHotspots.slice(0, DESTINATION_HOTSPOT_CANDIDATE_LIMIT)
 }
