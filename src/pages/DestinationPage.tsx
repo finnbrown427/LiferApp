@@ -33,6 +33,7 @@ function DestinationPage({ tripId, destinationId }: { tripId: string; destinatio
   const [isLoadingImages, setIsLoadingImages] = useState(false)
   const [imageError, setImageError] = useState<string | null>(null)
   const [rankingMode, setRankingMode] = useState<'species' | 'targets'>('species')
+  const [expandedHotspots, setExpandedHotspots] = useState<Set<string>>(() => new Set())
   const [removeError, setRemoveError] = useState<string | null>(null)
   const [isRemovingDestination, setIsRemovingDestination] = useState(false)
   const canRankByTargets = Boolean(lifeList) && !isLoadingLifeList && !lifeListError
@@ -248,11 +249,13 @@ function DestinationPage({ tripId, destinationId }: { tripId: string; destinatio
           <ol className="hotspot-list">
             {visibleHotspots.map((hotspot, index) => {
               const result = speciesByHotspot[hotspot.locId]
-              const missingSpecies = lifeList
+              const targetSpecies = lifeList
                 ? result?.species
                   .filter((species) => !lifeList.has(species.sciName.toLowerCase()))
-                  .slice(0, 5) ?? []
+                  ?? []
                 : []
+              const isExpanded = expandedHotspots.has(hotspot.locId)
+              const displayedSpecies = isExpanded ? targetSpecies : targetSpecies.slice(0, 5)
 
               return (
                 <li key={hotspot.locId} className="hotspot-row">
@@ -275,7 +278,31 @@ function DestinationPage({ tripId, destinationId }: { tripId: string; destinatio
                       className="hotspot-recent-species"
                       aria-label={`Species ranked by latest individual count at ${hotspot.locName}`}
                     >
-                      <h3>Recent species not on your life list:</h3>
+                      <div className="hotspot-species-heading">
+                        <h3>Recent species not on your life list:</h3>
+                        {!isLoadingLifeList && !lifeListError && !isLoadingSpecies
+                          && targetSpecies.length > 5 && (
+                            <button
+                              className="hotspot-species-toggle"
+                              type="button"
+                              aria-expanded={isExpanded}
+                              aria-controls={`target-species-${hotspot.locId}`}
+                              aria-label={isExpanded
+                                ? `Show fewer target species at ${hotspot.locName}`
+                                : `Show all ${targetSpecies.length} target species at ${hotspot.locName}`}
+                              onClick={() => {
+                                setExpandedHotspots((current) => {
+                                  const next = new Set(current)
+                                  if (next.has(hotspot.locId)) next.delete(hotspot.locId)
+                                  else next.add(hotspot.locId)
+                                  return next
+                                })
+                              }}
+                            >
+                              {isExpanded ? 'Show fewer' : 'Show all'}
+                            </button>
+                          )}
+                      </div>
                       {(isLoadingSpecies || !result) && (
                         <p className="hotspot-status">Loading recent species...</p>
                       )}
@@ -295,15 +322,18 @@ function DestinationPage({ tripId, destinationId }: { tripId: string; destinatio
                         )}
                       {!isLoadingLifeList && !lifeListError && !isLoadingSpecies
                         && lifeList && result && !result.error && result.species.length > 0
-                        && missingSpecies.length === 0 && (
+                        && targetSpecies.length === 0 && (
                           <p className="hotspot-status">
                             No target species reported here in the last 30 days.
                           </p>
                         )}
                       {!isLoadingLifeList && !lifeListError && !isLoadingSpecies
-                        && missingSpecies.length > 0 && (
-                          <ol className="recent-species-list">
-                            {missingSpecies.map((species) => (
+                        && displayedSpecies.length > 0 && (
+                          <ol
+                            id={`target-species-${hotspot.locId}`}
+                            className="recent-species-list"
+                          >
+                            {displayedSpecies.map((species) => (
                               <li key={species.speciesCode} className="recent-species-row">
                                 <img
                                   className={`recent-species-image${imagesBySpecies[species.speciesCode] ? '' : ' recent-species-image--placeholder'}`}
