@@ -141,7 +141,11 @@ function SpeciesSearchPage({
               .slice(0, MAX_HOTSPOTS_PER_DESTINATION),
           }
         : result
-    ))
+    )).sort((a, b) => {
+      const aHasReports = a.status === 'success' && a.hotspots.length > 0
+      const bHasReports = b.status === 'success' && b.hotspots.length > 0
+      return Number(bHasReports) - Number(aHasReports)
+    })
     : []
 
   return (
